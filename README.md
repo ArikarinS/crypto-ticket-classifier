@@ -25,23 +25,14 @@ The goal is to help support teams organise incoming requests, identify potential
 
 ## Current Implementation
 
-- 30 synthetic crypto wallet support scenarios in `data/tickets.json`.
+- 30 synthetic development scenarios in `data/tickets.json`.
+- 20 separate validation scenarios with new wording in `data/validation_tickets.json`.
 - Explainable keyword-based baseline v2 in `src/classifier.py`.
-- Evaluation script with per-field agreement, exact-match agreement and a category confusion matrix in `src/evaluate.py`.
+- Evaluation script with per-field agreement, exact-match agreement and category confusion matrix in `src/evaluate.py`.
 - Unit and regression tests in `tests/test_classifier.py`.
-- GitHub Actions workflow for automated Python tests and evaluation report generation.
+- GitHub Actions workflow for automated testing and separate development/validation reports.
 
 The current classifier is **rule-based**. It does not yet use an AI model or external API.
-
-## Latest Baseline Evaluation
-
-The refined rules achieved **30/30 exact matches** against the current 30 synthetic reference examples. The latest GitHub Actions run completed **15 automated tests successfully**.
-
-Important limitation: these same 30 reference examples were used while refining the rules. The 100% figure therefore represents agreement with the development fixtures, not independent test performance, production accuracy or expected performance on unseen customer messages.
-
-The next validation step is to create a separate holdout dataset with new, paraphrased scenarios and labels that are not used while adjusting the rules.
-
-[View the latest GitHub Actions run](https://github.com/ArikarinS/crypto-ticket-classifier/actions/runs/47441054292)
 
 ## Run Locally
 
@@ -53,16 +44,16 @@ Run the classifier:
 python -m src.classifier
 ```
 
-Run the evaluation:
+Evaluate the development dataset:
 
 ```bash
 python -m src.evaluate
 ```
 
-Save the evaluation report as JSON:
+Evaluate the separate validation dataset:
 
 ```bash
-python -m src.evaluate --output reports/baseline-evaluation.json
+python -m src.evaluate --dataset data/validation_tickets.json --output reports/validation-evaluation.json
 ```
 
 Run tests:
@@ -73,28 +64,22 @@ python -m unittest discover -s tests -v
 
 ## Development Roadmap
 
-- [x] Create synthetic crypto support ticket dataset
+- [x] Create 30 synthetic development tickets
 - [x] Implement explainable rule-based classifier
 - [x] Add initial priority and escalation logic
-- [x] Expand dataset to 30 scenarios
 - [x] Add per-field evaluation and category confusion matrix
-- [x] Review initial baseline errors and refine rules
-- [x] Add regression coverage for identified edge cases
-- [ ] Build an independent holdout dataset with unseen paraphrased scenarios
-- [ ] Review generalisation and recurring error patterns
+- [x] Refine the baseline using development examples
+- [x] Create a separate 20-ticket validation set
+- [ ] Review validation errors without tuning against individual validation messages
+- [ ] Add further paraphrase and edge-case coverage
 - [ ] Integrate an AI classification model
 - [ ] Add human-review controls
 - [ ] Create an interactive dashboard
 - [ ] Document comparative evaluation results
 
-## Technology
+## Evaluation Discipline
 
-- Python
-- JSON
-- Git and GitHub
-- GitHub Actions
-
-AI model/API integration is planned, not implemented.
+The 30-ticket development dataset was used while refining the baseline rules. The separate validation dataset is intended to estimate how well those rules handle different wording and scenarios. Validation results will be reported separately and should not be used to claim production accuracy. If the rules are changed after reviewing validation errors, a new unseen test set will be needed for an independent assessment.
 
 ## Responsible AI and Security
 
