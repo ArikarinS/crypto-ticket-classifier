@@ -27,27 +27,43 @@ The goal is to help support teams organise incoming requests, identify potential
 
 - 30 synthetic development scenarios in `data/tickets.json`.
 - 20 reviewed synthetic tuning scenarios in `data/tuning_tickets.json`.
+- 20 separately authored synthetic challenge scenarios in `data/holdout_v1.json`.
 - Explainable keyword-based classifier v3.1 in `src/classifier.py`.
 - Evaluation script with per-field agreement, exact-match agreement and a category confusion matrix in `src/evaluate.py`.
-- 31 unit and regression tests in `tests/test_classifier.py`.
-- GitHub Actions workflow for automated tests and separate development/tuning reports.
+- 32 unit and regression tests in `tests/test_classifier.py`.
+- GitHub Actions workflow for automated tests and development, tuning and holdout evaluations.
 
 The current classifier is **rule-based**. It does not yet use an AI model or external API.
 
-## Latest Baseline Results
+## Evaluation Results
 
-The latest GitHub Actions run completed **31 automated tests successfully**.
+The latest successful GitHub Actions run completed **32 automated tests** and generated all three evaluation reports.
 
-| Dataset | Exact-match agreement |
+| Dataset | Exact-match agreement | How to interpret it |
+|---|---:|---|
+| Development set (30 tickets) | 30/30 (100%) | Used during implementation |
+| Tuning set (20 tickets) | 20/20 (100%) | Previously reviewed and used for rule refinement |
+| Held-out challenge set v1 (20 tickets) | 7/20 (35%) | New wording and scenarios, kept out of tuning |
+
+The new challenge set is the more useful test of whether the rules handle unfamiliar examples. It produced **35% exact-match agreement**, despite the 100% results on the development and tuning sets.
+
+### Held-out challenge set v1: field agreement
+
+| Field | Agreement |
 |---|---:|
-| Development set (30 tickets) | 30/30 (100%) |
-| Tuning set (20 tickets) | 20/20 (100%) |
+| Category | 11/20 (55%) |
+| Priority | 9/20 (45%) |
+| Sentiment | 16/20 (80%) |
+| Escalation | 11/20 (55%) |
+| Human review | 13/20 (65%) |
 
-**Important evaluation limitation:** the development dataset was used while implementing and refining the classifier. The 20-ticket dataset was initially created as a validation set, but its errors were subsequently inspected and used to refine v3.1. It has therefore been renamed as a tuning set. Neither score is an independent estimate of how the classifier performs on unseen messages.
+**Important limitation:** this is a small, manually labelled synthetic challenge set. It was curated with awareness of the classifier's keyword-rule approach to probe unfamiliar wording; it is not a blind, randomly sampled or statistically representative dataset. The 35% result measures agreement with these reference labels only, not production or general-world accuracy. The development and tuning scores are not independent estimates either.
 
-The next evaluation milestone is to freeze v3.1 and create a fresh, unseen holdout dataset. Its results should be reported separately and should not be used to tune the same classifier.
+The classifier source was not changed for this evaluation. Its frozen v3.1 file is identified by Git blob SHA `819572bcec73d61f4c21f8955a65e0fe34336e85`. The holdout result and observed limitations are documented separately.
 
-[View the latest successful GitHub Actions run](https://github.com/ArikarinS/crypto-ticket-classifier/actions/runs/47442330947)
+- [Read the held-out challenge report](docs/INDEPENDENT-HOLDOUT-REPORT.md)
+- [Read the holdout protocol](docs/INDEPENDENT-HOLDOUT-PROTOCOL.md)
+- [View the successful GitHub Actions run and evaluation artifact](https://github.com/ArikarinS/crypto-ticket-classifier/actions/runs/47443723787)
 
 ## Run Locally
 
@@ -71,6 +87,12 @@ Evaluate the tuning dataset:
 python -m src.evaluate --dataset data/tuning_tickets.json --output reports/tuning-evaluation.json
 ```
 
+Evaluate the held-out challenge set:
+
+```bash
+python -m src.evaluate --dataset data/holdout_v1.json --output reports/holdout-v1-evaluation.json
+```
+
 Run tests:
 
 ```bash
@@ -86,9 +108,11 @@ python -m unittest discover -s tests -v
 - [x] Add regression coverage for security, transaction and sentiment edge cases
 - [x] Create and analyse a 20-ticket tuning dataset
 - [x] Add automated development and tuning evaluations
-- [ ] Freeze v3.1 and create an independent unseen holdout dataset
-- [ ] Review holdout results without tuning against those same examples
+- [x] Freeze v3.1 and create a separate held-out challenge dataset
+- [x] Run the frozen baseline once against the challenge set and publish the result
 - [ ] Build a more detailed evaluation dashboard
+- [ ] Improve rule coverage using a separate development set, not the held-out challenge set
+- [ ] Create a new untouched challenge set before evaluating any revised classifier
 - [ ] Integrate an AI classification model
 - [ ] Compare AI model and rule-based baseline
 - [ ] Add human-review controls
