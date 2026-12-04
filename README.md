@@ -1,6 +1,6 @@
 # Crypto Ticket Classifier
 
-A practical project exploring AI-assisted classification and triage of non-custodial crypto wallet support tickets.
+A practical project exploring explainable classification and triage of non-custodial crypto wallet support tickets, with AI integration planned as a later development stage.
 
 The goal is to help support teams organise incoming requests, identify potential risks, and route tickets for appropriate human review.
 
@@ -26,34 +26,28 @@ The goal is to help support teams organise incoming requests, identify potential
 ## Current Implementation
 
 - 30 synthetic development scenarios in `data/tickets.json`.
-- 20 separate validation scenarios in `data/validation_tickets.json`.
-- Explainable keyword-based baseline v2 in `src/classifier.py`.
+- 20 reviewed synthetic tuning scenarios in `data/tuning_tickets.json`.
+- Explainable keyword-based classifier v3.1 in `src/classifier.py`.
 - Evaluation script with per-field agreement, exact-match agreement and a category confusion matrix in `src/evaluate.py`.
-- Unit and regression tests in `tests/test_classifier.py`.
-- GitHub Actions workflow for automated tests and separate development/validation reports.
+- 31 unit and regression tests in `tests/test_classifier.py`.
+- GitHub Actions workflow for automated tests and separate development/tuning reports.
 
 The current classifier is **rule-based**. It does not yet use an AI model or external API.
 
-## Latest Evaluation Results
+## Latest Baseline Results
 
-The development dataset achieved 30/30 exact matches after rules were refined against those examples. This is not a generalisation result.
+The latest GitHub Actions run completed **31 automated tests successfully**.
 
-The separate 20-ticket validation dataset produced:
-
-| Metric | Agreement |
+| Dataset | Exact-match agreement |
 |---|---:|
-| Exact match across all five fields | 4/20 (20.0%) |
-| Category | 7/20 (35.0%) |
-| Priority | 5/20 (25.0%) |
-| Sentiment | 12/20 (60.0%) |
-| Escalation | 6/20 (30.0%) |
-| Human-review flag | 14/20 (70.0%) |
+| Development set (30 tickets) | 30/30 (100%) |
+| Tuning set (20 tickets) | 20/20 (100%) |
 
-The validation results reveal that the keyword baseline does not yet generalise well to different wording. Issues include unfamiliar paraphrases, security indicators expressed without the current keywords, urgency language, wallet/application terminology and negation. A substring-matching defect also allows the term `sent ` to match inside `absent`, which can cause a false transaction classification.
+**Important evaluation limitation:** the development dataset was used while implementing and refining the classifier. The 20-ticket dataset was initially created as a validation set, but its errors were subsequently inspected and used to refine v3.1. It has therefore been renamed as a tuning set. Neither score is an independent estimate of how the classifier performs on unseen messages.
 
-These results are intentionally reported rather than hidden. The validation set has now been inspected and will be used as an error-analysis set; it should not be described as an untouched final test set after future rule changes. A new unseen test set will be needed for a later independent assessment.
+The next evaluation milestone is to freeze v3.1 and create a fresh, unseen holdout dataset. Its results should be reported separately and should not be used to tune the same classifier.
 
-[View successful GitHub Actions validation run](https://github.com/ArikarinS/crypto-ticket-classifier/actions/runs/47441526968)
+[View the latest successful GitHub Actions run](https://github.com/ArikarinS/crypto-ticket-classifier/actions/runs/47442330947)
 
 ## Run Locally
 
@@ -71,10 +65,10 @@ Evaluate the development dataset:
 python -m src.evaluate
 ```
 
-Evaluate the separate validation dataset:
+Evaluate the tuning dataset:
 
 ```bash
-python -m src.evaluate --dataset data/validation_tickets.json --output reports/validation-evaluation.json
+python -m src.evaluate --dataset data/tuning_tickets.json --output reports/tuning-evaluation.json
 ```
 
 Run tests:
@@ -87,18 +81,26 @@ python -m unittest discover -s tests -v
 
 - [x] Create 30 synthetic development tickets
 - [x] Implement explainable rule-based classifier
-- [x] Add initial priority and escalation logic
-- [x] Add per-field evaluation and category confusion matrix
-- [x] Refine the baseline using development examples
-- [x] Create a separate 20-ticket validation set
-- [x] Evaluate validation separately from development
-- [ ] Fix substring matching and improve phrase handling
-- [ ] Review validation errors by recurring error type
-- [ ] Add further paraphrase and edge-case coverage
+- [x] Separate category detection from priority, escalation and human-review policies
+- [x] Add word-boundary phrase matching
+- [x] Add regression coverage for security, transaction and sentiment edge cases
+- [x] Create and analyse a 20-ticket tuning dataset
+- [x] Add automated development and tuning evaluations
+- [ ] Freeze v3.1 and create an independent unseen holdout dataset
+- [ ] Review holdout results without tuning against those same examples
+- [ ] Build a more detailed evaluation dashboard
 - [ ] Integrate an AI classification model
+- [ ] Compare AI model and rule-based baseline
 - [ ] Add human-review controls
-- [ ] Create an interactive dashboard
-- [ ] Document comparative evaluation results
+
+## Technology
+
+- Python
+- JSON
+- Git and GitHub
+- GitHub Actions
+
+AI model/API integration is planned, not implemented.
 
 ## Responsible AI and Security
 
@@ -112,7 +114,7 @@ This project uses synthetic support scenarios and is intended for educational an
 
 ## Scope and Limitations
 
-This is a portfolio prototype, not a production support system. The baseline uses keyword rules and may misclassify ambiguous language, paraphrases, negation or mixed-intent messages. Reference labels are manually authored for synthetic scenarios. Evaluation results measure agreement with the specified fixtures only and must not be interpreted as production accuracy, customer outcomes or evidence of live AI deployment.
+This is a portfolio prototype, not a production support system. The baseline uses deterministic phrase rules and may still misclassify unfamiliar language, ambiguous messages, complex negation or mixed-intent requests. Reference labels are manually authored for synthetic scenarios. No results in this repository should be interpreted as production accuracy, customer outcomes or evidence of live AI deployment.
 
 ## Author
 
