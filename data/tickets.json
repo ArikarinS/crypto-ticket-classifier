@@ -34,7 +34,7 @@
     "message": "I sent USDC on Arbitrum but the recipient was expecting it on Ethereum mainnet. Can you help me understand what happened?",
     "expected_category": "Network",
     "expected_priority": "P2",
-    "expected_sentiment": "Negative",
+    "expected_sentiment": "Neutral",
     "expected_escalation": "Operations",
     "human_review": true,
     "scenario": "Wrong network expectation"
