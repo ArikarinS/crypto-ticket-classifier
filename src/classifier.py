@@ -26,9 +26,21 @@ TRANSACTION_TERMS = (
     "transaction", "transfer", "pending", "transaction id", "txid",
     "gas fee", "network fee", "sent ", "recipient",
 )
+TRANSACTION_URGENT_TERMS = (
+    "pending", "lost", "not received", "failed", "failure", "reverted",
+    "wrong address", "incorrect address", "wrong recipient",
+)
 NETWORK_TERMS = (
     "wrong network", "arbitrum", "ethereum mainnet", "network mismatch",
     "wrong chain", "chain id", "chain selection",
+)
+NETWORK_MISMATCH_TERMS = (
+    "wrong network", "network mismatch", "wrong chain", "chain selection",
+    "recipient was expecting", "instead of ethereum mainnet",
+    "selected polygon instead",
+)
+NETWORK_FEE_INFO_TERMS = (
+    "network fee", "gas fee", "fee higher", "fees higher",
 )
 WALLET_TERMS = (
     "wallet", "balance", "restore", "reinstall", "app crashes",
@@ -37,9 +49,16 @@ WALLET_TERMS = (
 ACCOUNT_TERMS = (
     "log in", "login", "account", "contacted support", "support twice",
 )
+ACCOUNT_LOCKOUT_TERMS = (
+    "account has been locked", "account is locked", "locked out",
+    "account lockout", "failed login attempts",
+)
 NEGATIVE_TERMS = (
     "frustrating", "lost", "empty", "crashes", "crash", "stolen",
     "did not", "cannot", "can't", "unable", "nobody", "not resolved",
+    "failed", "failure", "too low", "will not connect", "won't connect",
+    "not syncing", "outdated", "accidentally shared", "wrong address",
+    "incorrect address", "wrong recipient",
 )
 POSITIVE_TERMS = (
     "thank you", "thanks", "everything is fine", "resolved",
@@ -75,26 +94,53 @@ def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
         escalation = "Security"
         reason = "Potential credential exposure or unrecognised activity."
         human_review = True
+
     elif contains_any(text, NETWORK_TERMS):
         category = "Network"
-        priority = "P2"
-        escalation = "Operations"
-        reason = "Network or chain-selection issue needs investigation."
-        human_review = True
+        network_mismatch = contains_any(text, NETWORK_MISMATCH_TERMS)
+        fee_information_request = contains_any(text, NETWORK_FEE_INFO_TERMS)
+
+        if network_mismatch:
+            priority = "P2"
+            escalation = "Operations"
+            reason = "Network selection or recipient-chain mismatch needs review."
+            human_review = True
+        elif fee_information_request:
+            priority = "P3"
+            escalation = "None"
+            reason = "Informational network-fee question; no escalation trigger detected."
+            human_review = False
+        else:
+            priority = "P3"
+            escalation = "Operations"
+            reason = "Network-related issue needs initial operational assessment."
+            human_review = True
+
     elif contains_any(text, TRANSACTION_TERMS):
+        urgent = contains_any(text, TRANSACTION_URGENT_TERMS)
         category = "Transaction"
-        urgent = contains_any(text, ("pending", "lost", "not received"))
         priority = "P2" if urgent else "P4"
         escalation = "Engineering" if urgent else "None"
-        reason = "Transaction status or transfer guidance requested."
+        reason = (
+            "Failed, pending or potentially misdirected transaction needs investigation."
+            if urgent
+            else "Transaction status or transfer guidance requested."
+        )
         human_review = urgent
+
     elif contains_any(text, ACCOUNT_TERMS):
         category = "Account"
+        account_lockout = contains_any(text, ACCOUNT_LOCKOUT_TERMS)
         repeated_contact = contains_any(text, ("twice", "nobody", "not resolved"))
-        priority = "P2" if repeated_contact else "P3"
+        priority = "P2" if account_lockout or repeated_contact else "P3"
         escalation = "Operations"
-        reason = "Account access or unresolved support experience reported."
-        human_review = repeated_contact
+        reason = (
+            "Account lockout or repeated unresolved support contact needs review."
+            if account_lockout or repeated_contact
+            else "Account access or support question reported."
+        )
+        human_review = account_lockout or repeated_contact
+
     elif contains_any(text, WALLET_TERMS):
         category = "Wallet"
         restoration_issue = contains_any(text, ("restore", "reinstall", "empty"))
@@ -103,6 +149,7 @@ def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
         escalation = "Operations" if restoration_issue else "Engineering"
         reason = "Wallet display, restoration or application behaviour reported."
         human_review = not application_crash or restoration_issue
+
     else:
         category = "Other"
         priority = "P4"
@@ -125,7 +172,7 @@ def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
         "predicted_escalation": escalation,
         "human_review": human_review,
         "reason": reason,
-        "classifier": "baseline_rules_v1",
+        "classifier": "baseline_rules_v2",
     }
 
 
@@ -145,7 +192,7 @@ def load_tickets(path: Path = DATA_PATH) -> list[dict[str, Any]]:
 
 def main() -> None:
     tickets = load_tickets()
-    print(f"Loaded {len(tickets)} synthetic tickets.\\n")
+    print(f"Loaded {len(tickets)} synthetic tickets.\n")
 
     for ticket in tickets:
         result = classify_ticket(ticket)
