@@ -1,4 +1,4 @@
-name: Python tests and baseline evaluation
+name: Python tests and classifier evaluation
 
 on:
   push:
@@ -21,11 +21,14 @@ jobs:
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
 
-      - name: Evaluate baseline classifier
-        run: python -m src.evaluate --output reports/baseline-evaluation.json
+      - name: Evaluate development dataset
+        run: python -m src.evaluate --output reports/development-evaluation.json
 
-      - name: Upload evaluation report
+      - name: Evaluate separate validation dataset
+        run: python -m src.evaluate --dataset data/validation_tickets.json --output reports/validation-evaluation.json
+
+      - name: Upload evaluation reports
         uses: actions/upload-artifact@v4
         with:
-          name: baseline-evaluation-report
-          path: reports/baseline-evaluation.json
+          name: classifier-evaluation-reports
+          path: reports/*.json
