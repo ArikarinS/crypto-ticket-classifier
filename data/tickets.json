@@ -118,5 +118,185 @@
     "expected_escalation": "Operations",
     "human_review": false,
     "scenario": "Third-party account access"
+  },
+  {
+    "ticket_id": "CTC-013",
+    "message": "Where can I copy the transaction hash for my latest transfer?",
+    "expected_category": "Transaction",
+    "expected_priority": "P4",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "None",
+    "human_review": false,
+    "scenario": "Finding a transaction hash"
+  },
+  {
+    "ticket_id": "CTC-014",
+    "message": "My ETH transaction failed because the gas fee was too low. Can I understand why?",
+    "expected_category": "Transaction",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Failed transaction due to insufficient gas"
+  },
+  {
+    "ticket_id": "CTC-015",
+    "message": "My USDC token balance is missing from the wallet, but I can see the tokens on the explorer.",
+    "expected_category": "Wallet",
+    "expected_priority": "P3",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Token balance display discrepancy"
+  },
+  {
+    "ticket_id": "CTC-016",
+    "message": "My Ledger hardware wallet will not connect to the desktop application.",
+    "expected_category": "Wallet",
+    "expected_priority": "P3",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Hardware wallet connection issue"
+  },
+  {
+    "ticket_id": "CTC-017",
+    "message": "Someone emailed me asking me to share my recovery phrase to unlock my account.",
+    "expected_category": "Security",
+    "expected_priority": "P1",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Security",
+    "human_review": true,
+    "scenario": "Recovery phrase disclosure request"
+  },
+  {
+    "ticket_id": "CTC-018",
+    "message": "I accidentally shared my seed phrase on a fake website. What should I do?",
+    "expected_category": "Security",
+    "expected_priority": "P1",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Security",
+    "human_review": true,
+    "scenario": "Reported seed phrase disclosure"
+  },
+  {
+    "ticket_id": "CTC-019",
+    "message": "I found a token approval in my wallet that I do not recognise and did not authorise.",
+    "expected_category": "Security",
+    "expected_priority": "P1",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Security",
+    "human_review": true,
+    "scenario": "Unrecognised token approval"
+  },
+  {
+    "ticket_id": "CTC-020",
+    "message": "A stranger asked me to connect my wallet and sign a message to receive a refund.",
+    "expected_category": "Security",
+    "expected_priority": "P1",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Security",
+    "human_review": true,
+    "scenario": "Suspicious wallet connection and signature request"
+  },
+  {
+    "ticket_id": "CTC-021",
+    "message": "I cannot log in to my account after enabling two-factor authentication.",
+    "expected_category": "Account",
+    "expected_priority": "P3",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Operations",
+    "human_review": false,
+    "scenario": "Two-factor authentication access issue"
+  },
+  {
+    "ticket_id": "CTC-022",
+    "message": "My account has been locked after several failed login attempts. I cannot access support settings.",
+    "expected_category": "Account",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Operations",
+    "human_review": true,
+    "scenario": "Account lockout"
+  },
+  {
+    "ticket_id": "CTC-023",
+    "message": "I contacted support three times and my issue is still unresolved. Nobody has given me an update.",
+    "expected_category": "Account",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Operations",
+    "human_review": true,
+    "scenario": "Repeated contact and unresolved support issue"
+  },
+  {
+    "ticket_id": "CTC-024",
+    "message": "I cannot restore my wallet after reinstalling the application. No tokens appear after restoration.",
+    "expected_category": "Wallet",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Operations",
+    "human_review": true,
+    "scenario": "Wallet restoration with missing assets"
+  },
+  {
+    "ticket_id": "CTC-025",
+    "message": "The desktop wallet application crashes whenever I open the dashboard.",
+    "expected_category": "Wallet",
+    "expected_priority": "P3",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Engineering",
+    "human_review": false,
+    "scenario": "Desktop application crash"
+  },
+  {
+    "ticket_id": "CTC-026",
+    "message": "My wallet is not syncing with the Ethereum node, and the displayed activity is outdated.",
+    "expected_category": "Wallet",
+    "expected_priority": "P3",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Wallet synchronisation issue"
+  },
+  {
+    "ticket_id": "CTC-027",
+    "message": "Why is the Arbitrum network fee higher than I expected for a simple transfer?",
+    "expected_category": "Network",
+    "expected_priority": "P3",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "None",
+    "human_review": false,
+    "scenario": "Network fee information request"
+  },
+  {
+    "ticket_id": "CTC-028",
+    "message": "I selected Polygon instead of Ethereum mainnet when sending my tokens. Can you help me check the network?",
+    "expected_category": "Network",
+    "expected_priority": "P2",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Operations",
+    "human_review": true,
+    "scenario": "Network selection confusion"
+  },
+  {
+    "ticket_id": "CTC-029",
+    "message": "I sent funds to the wrong address and the transaction is already confirmed. Is recovery possible?",
+    "expected_category": "Transaction",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Confirmed transfer to unintended recipient address"
+  },
+  {
+    "ticket_id": "CTC-030",
+    "message": "Thank you, my transaction is confirmed and I can see the tokens in the receiving wallet.",
+    "expected_category": "Transaction",
+    "expected_priority": "P4",
+    "expected_sentiment": "Positive",
+    "expected_escalation": "None",
+    "human_review": false,
+    "scenario": "Confirmed and resolved transaction"
   }
 ]
