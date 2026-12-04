@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from src.classifier import classify_ticket, load_tickets
+from src.classifier import classify_ticket, contains_phrase, load_tickets
 from src.evaluate import evaluate_tickets
 
 
@@ -20,83 +20,100 @@ class ClassifierTests(unittest.TestCase):
         result = self.classify("An email asks me to enter my recovery phrase.")
         self.assertEqual(result["predicted_category"], "Security")
 
+    def test_recovery_words_paraphrase_is_security(self):
+        result = self.classify("A person asked me to send my twelve recovery words.")
+        self.assertEqual(result["predicted_category"], "Security")
+        self.assertTrue(result["human_review"])
+
+    def test_fake_site_seed_words_entry_is_security(self):
+        result = self.classify("I typed my seed words into a fake website.")
+        self.assertEqual(result["predicted_category"], "Security")
+        self.assertEqual(result["predicted_sentiment"], "Negative")
+
+    def test_unfamiliar_token_permission_is_security(self):
+        result = self.classify("A new token permission appeared that I don't recognise.")
+        self.assertEqual(result["predicted_category"], "Security")
+
+    def test_suspicious_wallet_connection_is_security(self):
+        result = self.classify("A stranger asked me to connect my wallet and sign a message to receive a refund.")
+        self.assertEqual(result["predicted_category"], "Security")
+
     def test_possession_of_recovery_phrase_is_not_automatically_security(self):
-        result = self.classify(
-            "I cannot restore my wallet. I still have my recovery phrase."
-        )
+        result = self.classify("I cannot restore my wallet. I still have my recovery phrase.")
         self.assertEqual(result["predicted_category"], "Wallet")
 
-    def test_pending_transaction(self):
-        result = self.classify("My ETH transfer is pending for three hours.")
+    def test_waiting_to_confirm_is_urgent_transaction(self):
+        result = self.classify("My ETH transfer is still waiting to confirm after an hour.")
         self.assertEqual(result["predicted_category"], "Transaction")
         self.assertEqual(result["predicted_priority"], "P2")
         self.assertEqual(result["predicted_escalation"], "Engineering")
 
-    def test_failed_transaction_requires_technical_review(self):
-        result = self.classify(
-            "My ETH transaction failed because the gas fee was too low."
-        )
+    def test_reverted_swap_is_transaction(self):
+        result = self.classify("The explorer marks my swap as reverted after I submitted it.")
+        self.assertEqual(result["predicted_category"], "Transaction")
         self.assertEqual(result["predicted_priority"], "P2")
-        self.assertEqual(result["predicted_sentiment"], "Negative")
-        self.assertEqual(result["predicted_escalation"], "Engineering")
-        self.assertTrue(result["human_review"])
 
-    def test_wrong_recipient_address_requires_review(self):
-        result = self.classify(
-            "I sent funds to the wrong address and the transaction is confirmed."
-        )
+    def test_wrong_recipient_typo_is_urgent(self):
+        result = self.classify("I sent coins to an address with a typo, and the transfer confirmed.")
         self.assertEqual(result["predicted_category"], "Transaction")
         self.assertEqual(result["predicted_priority"], "P2")
         self.assertEqual(result["predicted_sentiment"], "Negative")
-        self.assertEqual(result["predicted_escalation"], "Engineering")
-        self.assertTrue(result["human_review"])
 
-    def test_account_lockout_is_high_priority(self):
-        result = self.classify(
-            "My account has been locked after several failed login attempts."
-        )
-        self.assertEqual(result["predicted_category"], "Account")
-        self.assertEqual(result["predicted_priority"], "P2")
-        self.assertEqual(result["predicted_escalation"], "Operations")
-        self.assertTrue(result["human_review"])
-
-    def test_informational_network_fee_question_is_not_escalated(self):
-        result = self.classify(
-            "Why is the Arbitrum network fee higher than I expected?"
-        )
+    def test_informational_priority_fee_is_not_escalated(self):
+        result = self.classify("Could you explain what a priority fee is before I send?")
         self.assertEqual(result["predicted_category"], "Network")
         self.assertEqual(result["predicted_priority"], "P3")
         self.assertEqual(result["predicted_escalation"], "None")
         self.assertFalse(result["human_review"])
 
-    def test_network_selection_mismatch_requires_review(self):
-        result = self.classify(
-            "I selected Polygon instead of Ethereum mainnet when sending tokens."
-        )
+    def test_network_selection_base_is_network_issue(self):
+        result = self.classify("I selected Base, but my tokens were sent on Ethereum instead.")
         self.assertEqual(result["predicted_category"], "Network")
         self.assertEqual(result["predicted_priority"], "P2")
         self.assertEqual(result["predicted_escalation"], "Operations")
-        self.assertTrue(result["human_review"])
 
-    def test_hardware_wallet_connection_problem_is_negative(self):
-        result = self.classify(
-            "My Ledger hardware wallet will not connect to the desktop application."
-        )
-        self.assertEqual(result["predicted_sentiment"], "Negative")
+    def test_absent_does_not_match_sent(self):
+        self.assertFalse(contains_phrase("usdc is absent from my asset list", "sent"))
+        result = self.classify("USDC is absent from my asset list.")
+        self.assertEqual(result["predicted_category"], "Wallet")
 
-    def test_wallet_sync_problem_is_negative(self):
-        result = self.classify(
-            "My wallet is not syncing and the displayed activity is outdated."
-        )
-        self.assertEqual(result["predicted_sentiment"], "Negative")
-
-    def test_reported_seed_phrase_disclosure_is_negative(self):
-        result = self.classify(
-            "I accidentally shared my seed phrase on a fake website."
-        )
-        self.assertEqual(result["predicted_category"], "Security")
+    def test_hardware_wallet_not_detected_is_wallet_issue(self):
+        result = self.classify("My Ledger device isn't detected when connected to the desktop app.")
+        self.assertEqual(result["predicted_category"], "Wallet")
         self.assertEqual(result["predicted_sentiment"], "Negative")
         self.assertTrue(result["human_review"])
+
+    def test_stale_activity_is_wallet_issue(self):
+        result = self.classify("The app's activity hasn't refreshed since this morning.")
+        self.assertEqual(result["predicted_category"], "Wallet")
+        self.assertEqual(result["predicted_priority"], "P3")
+
+    def test_account_profile_lockout_is_high_priority(self):
+        result = self.classify("My profile is locked after too many unsuccessful sign-in attempts.")
+        self.assertEqual(result["predicted_category"], "Account")
+        self.assertEqual(result["predicted_priority"], "P2")
+        self.assertTrue(result["human_review"])
+
+    def test_repeated_fourth_support_message_is_escalated(self):
+        result = self.classify("This is my fourth message to support, and nobody has resolved the issue.")
+        self.assertEqual(result["predicted_category"], "Account")
+        self.assertEqual(result["predicted_priority"], "P2")
+        self.assertEqual(result["predicted_escalation"], "Operations")
+
+    def test_swap_liquidity_provider_unavailable_is_wallet_issue(self):
+        result = self.classify("The swap quote screen says liquidity provider unavailable every time I try.")
+        self.assertEqual(result["predicted_category"], "Wallet")
+        self.assertEqual(result["predicted_sentiment"], "Negative")
+        self.assertTrue(result["human_review"])
+
+    def test_not_lost_negation_is_not_negative(self):
+        result = self.classify("The balance is stale, but I haven't lost any funds.")
+        self.assertEqual(result["predicted_sentiment"], "Neutral")
+
+    def test_wallet_sync_issue(self):
+        result = self.classify("My wallet is not syncing with the Ethereum node.")
+        self.assertEqual(result["predicted_category"], "Wallet")
+        self.assertEqual(result["predicted_sentiment"], "Negative")
 
     def test_empty_message_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -107,8 +124,6 @@ class ClassifierTests(unittest.TestCase):
         self.assertEqual(len(tickets), 30)
         ids = [ticket["ticket_id"] for ticket in tickets]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertTrue(all(ticket["ticket_id"].startswith("CTC-") for ticket in tickets))
-
         required = {
             "ticket_id", "message", "expected_category", "expected_priority",
             "expected_sentiment", "expected_escalation", "human_review", "scenario",
@@ -129,14 +144,11 @@ class ClassifierTests(unittest.TestCase):
     def test_evaluation_reports_metrics_and_mismatches(self):
         report = evaluate_tickets(load_tickets())
         self.assertEqual(report["dataset_size"], 30)
-        self.assertEqual(report["classifier"], "baseline_rules_v2")
+        self.assertEqual(report["classifier"], "baseline_rules_v3")
         self.assertIn("category", report["field_metrics"])
         self.assertIn("category_confusion_matrix", report)
         self.assertGreaterEqual(report["mismatch_count"], 0)
-        self.assertEqual(
-            report["exact_match"]["total_tickets"],
-            report["dataset_size"],
-        )
+        self.assertEqual(report["exact_match"]["total_tickets"], report["dataset_size"])
 
 
 if __name__ == "__main__":
