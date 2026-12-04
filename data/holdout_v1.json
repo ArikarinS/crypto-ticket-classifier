@@ -1,0 +1,202 @@
+[
+  {
+    "ticket_id": "HOLD-001",
+    "message": "A website posing as our wallet's help centre is asking me to paste my 12-word backup into a form.",
+    "expected_category": "Security",
+    "expected_priority": "P1",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Security",
+    "human_review": true,
+    "scenario": "Credential-harvesting request using unfamiliar wording"
+  },
+  {
+    "ticket_id": "HOLD-002",
+    "message": "A token approval is active for a contract I have never interacted with; I don't recall approving it.",
+    "expected_category": "Security",
+    "expected_priority": "P1",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Security",
+    "human_review": true,
+    "scenario": "Unrecognised contract allowance"
+  },
+  {
+    "ticket_id": "HOLD-003",
+    "message": "A pop-up says my funds will be frozen unless I type my private key to verify the wallet.",
+    "expected_category": "Security",
+    "expected_priority": "P1",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Security",
+    "human_review": true,
+    "scenario": "Private-key request framed as account verification"
+  },
+  {
+    "ticket_id": "HOLD-004",
+    "message": "There is an outgoing transfer in my activity that I did not initiate or recognise.",
+    "expected_category": "Security",
+    "expected_priority": "P1",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Security",
+    "human_review": true,
+    "scenario": "Unrecognised outgoing activity"
+  },
+  {
+    "ticket_id": "HOLD-005",
+    "message": "My withdrawal was accepted by the exchange, but the coins have not appeared in the receiving account.",
+    "expected_category": "Transaction",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Withdrawal not credited to destination"
+  },
+  {
+    "ticket_id": "HOLD-006",
+    "message": "The explorer says my transfer was successful, yet the destination address is not the one I intended.",
+    "expected_category": "Transaction",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Transfer sent to unintended destination"
+  },
+  {
+    "ticket_id": "HOLD-007",
+    "message": "A payment I sent yesterday is still sitting in the mempool with no confirmation.",
+    "expected_category": "Transaction",
+    "expected_priority": "P2",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Payment remains unconfirmed in mempool"
+  },
+  {
+    "ticket_id": "HOLD-008",
+    "message": "I need the hash for a completed Litecoin withdrawal so I can share it with the merchant.",
+    "expected_category": "Transaction",
+    "expected_priority": "P4",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "None",
+    "human_review": false,
+    "scenario": "Routine request for a completed withdrawal reference"
+  },
+  {
+    "ticket_id": "HOLD-009",
+    "message": "The app is connected to BNB Smart Chain, although the dApp I use expects Avalanche.",
+    "expected_category": "Network",
+    "expected_priority": "P2",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Operations",
+    "human_review": true,
+    "scenario": "Chain mismatch using alternative network names"
+  },
+  {
+    "ticket_id": "HOLD-010",
+    "message": "Why did the quoted execution charge increase after Ethereum became congested?",
+    "expected_category": "Network",
+    "expected_priority": "P3",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "None",
+    "human_review": false,
+    "scenario": "Informational question about congestion-related execution cost"
+  },
+  {
+    "ticket_id": "HOLD-011",
+    "message": "Every request to the Base RPC endpoint is timing out, while another endpoint responds normally.",
+    "expected_category": "Network",
+    "expected_priority": "P3",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "None",
+    "human_review": false,
+    "scenario": "RPC endpoint connectivity question"
+  },
+  {
+    "ticket_id": "HOLD-012",
+    "message": "After changing the chain selector, token balances are still shown on the previous network.",
+    "expected_category": "Network",
+    "expected_priority": "P2",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Operations",
+    "human_review": true,
+    "scenario": "Network selection not reflected in wallet display"
+  },
+  {
+    "ticket_id": "HOLD-013",
+    "message": "The desktop wallet freezes on the loading screen every time I open it.",
+    "expected_category": "Wallet",
+    "expected_priority": "P3",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Wallet freezes during startup"
+  },
+  {
+    "ticket_id": "HOLD-014",
+    "message": "My Ledger is listed as paired, but the app does not recognise the device when I connect it.",
+    "expected_category": "Wallet",
+    "expected_priority": "P3",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Hardware device recognition failure"
+  },
+  {
+    "ticket_id": "HOLD-015",
+    "message": "The balance display differs from the latest on-chain amount, although no transfer is missing.",
+    "expected_category": "Wallet",
+    "expected_priority": "P3",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Displayed balance differs from on-chain data"
+  },
+  {
+    "ticket_id": "HOLD-016",
+    "message": "After restoring from backup, the wallet opens without showing any of my saved assets.",
+    "expected_category": "Wallet",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Operations",
+    "human_review": true,
+    "scenario": "Restoration completed but assets are not displayed"
+  },
+  {
+    "ticket_id": "HOLD-017",
+    "message": "The sign-in code works on my old handset, but the new device keeps refusing it.",
+    "expected_category": "Account",
+    "expected_priority": "P3",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Operations",
+    "human_review": false,
+    "scenario": "Sign-in code rejected on replacement device"
+  },
+  {
+    "ticket_id": "HOLD-018",
+    "message": "I completed profile verification on Monday; the status still reads under review.",
+    "expected_category": "Account",
+    "expected_priority": "P3",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Operations",
+    "human_review": false,
+    "scenario": "Profile verification status query"
+  },
+  {
+    "ticket_id": "HOLD-019",
+    "message": "I was locked out after too many incorrect passwords, and the reset link does not arrive.",
+    "expected_category": "Account",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Operations",
+    "human_review": true,
+    "scenario": "Account lockout with delayed reset email"
+  },
+  {
+    "ticket_id": "HOLD-020",
+    "message": "Can I download a CSV of my monthly activity for bookkeeping?",
+    "expected_category": "Other",
+    "expected_priority": "P4",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "None",
+    "human_review": false,
+    "scenario": "General product capability question"
+  }
+]
