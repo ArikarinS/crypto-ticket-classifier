@@ -195,5 +195,31 @@ class ClassifierTests(unittest.TestCase):
         self.assertEqual(report["exact_match"]["total_tickets"], report["dataset_size"])
 
 
+    def test_independent_holdout_dataset_is_separate_and_well_formed(self):
+        root = Path(__file__).resolve().parents[1]
+        holdout = load_tickets(root / "data" / "holdout_v1.json")
+        development = load_tickets()
+        tuning = load_tickets(root / "data" / "tuning_tickets.json")
+
+        self.assertEqual(len(holdout), 20)
+        holdout_ids = [ticket["ticket_id"] for ticket in holdout]
+        self.assertEqual(len(holdout_ids), len(set(holdout_ids)))
+        self.assertTrue(all(ticket_id.startswith("HOLD-") for ticket_id in holdout_ids))
+
+        existing_ids = {
+            ticket["ticket_id"] for ticket in development + tuning
+        }
+        self.assertTrue(existing_ids.isdisjoint(holdout_ids))
+
+        required = {
+            "ticket_id", "message", "expected_category", "expected_priority",
+            "expected_sentiment", "expected_escalation", "human_review", "scenario",
+        }
+        for ticket in holdout:
+            self.assertTrue(required.issubset(ticket))
+            self.assertTrue(ticket["message"].strip())
+            self.assertIsInstance(ticket["human_review"], bool)
+
+
 if __name__ == "__main__":
     unittest.main()
