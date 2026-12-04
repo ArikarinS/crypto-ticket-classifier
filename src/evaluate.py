@@ -133,7 +133,7 @@ def main() -> None:
         f"{report['exact_match']['total_tickets']} "
         f"({report['exact_match']['accuracy']:.1%})"
     )
-    print("\\nPer-field agreement:")
+    print("\nPer-field agreement:")
     for field, result in report["field_metrics"].items():
         print(
             f"- {field}: {result['correct']}/{result['total']} "
@@ -144,10 +144,10 @@ def main() -> None:
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(
-            json.dumps(report, indent=2) + "\\n",
+            json.dumps(report, indent=2) + "\n",
             encoding="utf-8",
         )
-        print(f"\\nReport saved to: {args.output}")
+        print(f"\nReport saved to: {args.output}")
 
 
 if __name__ == "__main__":
