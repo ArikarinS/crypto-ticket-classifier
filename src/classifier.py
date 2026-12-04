@@ -28,7 +28,7 @@ TRANSACTION_TERMS = (
 )
 NETWORK_TERMS = (
     "wrong network", "arbitrum", "ethereum mainnet", "network mismatch",
-    "chain",
+    "wrong chain", "chain id", "chain selection",
 )
 WALLET_TERMS = (
     "wallet", "balance", "restore", "reinstall", "app crashes",
@@ -110,10 +110,10 @@ def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
         reason = "No specific routing rule matched; manual triage may be needed."
         human_review = True
 
-    if contains_any(text, POSITIVE_TERMS):
-        sentiment = "Positive"
-    elif contains_any(text, NEGATIVE_TERMS):
+    if contains_any(text, NEGATIVE_TERMS):
         sentiment = "Negative"
+    elif contains_any(text, POSITIVE_TERMS):
+        sentiment = "Positive"
     else:
         sentiment = "Neutral"
 
