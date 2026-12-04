@@ -125,7 +125,9 @@ NEGATIVE_TERMS = (
     "cannot complete", "not recognised", "not recognized",
     "not recognise", "not recognize", "typo in the address",
     "mistyped address", "profile is locked", "account is locked",
-    "locked out", "not updating",
+    "locked out", "not updating", "fake website", "with a typo",
+    "address typo", "unrecognised", "unrecognized", "unfamiliar",
+    "not recognise", "not recognize", "never arrived",
 )
 POSITIVE_TERMS = (
     "thank you", "thanks", "everything is fine", "all working now",
