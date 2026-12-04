@@ -242,10 +242,10 @@ def detect_sentiment(text: str) -> str:
     if contains_any(text, NEGATED_LOSS_TERMS):
         sentiment_text = re.sub(
             r"\b(?:haven't|have not|hasn't|has not|didn't|did not|not)\s+lost\b",
-            "not_lost",
+            "lossnegated",
             sentiment_text,
         )
-        sentiment_text = sentiment_text.replace("no funds lost", "not_lost")
+        sentiment_text = sentiment_text.replace("no funds lost", "lossnegated")
 
     if contains_any(sentiment_text, NEGATIVE_TERMS):
         return "Negative"
