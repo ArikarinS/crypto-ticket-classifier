@@ -32,12 +32,16 @@ The goal is to help support teams organise incoming requests, identify potential
 
 The current classifier is rule-based. It does **not** yet use an AI model or external API.
 
+### Initial CI validation
+
+The GitHub Actions workflow passed on 4 December 2026: **6 tests passed**, including a regression check comparing the baseline output with the 12 synthetic reference tickets. This is agreement with the current hand-labelled fixtures, not a claim of real-world classification accuracy or model performance.
+
 ## Development Roadmap
 
 - [x] Create initial synthetic crypto support ticket dataset
 - [x] Implement baseline rule-based classifier
 - [x] Add initial priority and escalation logic
-- [ ] Verify the test suite in GitHub Actions
+- [x] Verify the test suite in GitHub Actions
 - [ ] Improve the dataset and edge-case coverage
 - [ ] Integrate an AI classification model
 - [ ] Add human-review controls
