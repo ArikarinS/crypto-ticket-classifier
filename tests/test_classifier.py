@@ -115,6 +115,50 @@ class ClassifierTests(unittest.TestCase):
         self.assertEqual(result["predicted_category"], "Wallet")
         self.assertEqual(result["predicted_sentiment"], "Negative")
 
+    def test_failed_transaction_with_gas_context_stays_transaction(self):
+        result = self.classify("My ETH transaction failed because the gas fee was too low.")
+        self.assertEqual(result["predicted_category"], "Transaction")
+        self.assertEqual(result["predicted_priority"], "P2")
+        self.assertEqual(result["predicted_escalation"], "Engineering")
+        self.assertTrue(result["human_review"])
+
+    def test_confirmed_transaction_with_network_fee_context_stays_transaction(self):
+        result = self.classify(
+            "Thank you for explaining how network fees work. The transaction is now confirmed."
+        )
+        self.assertEqual(result["predicted_category"], "Transaction")
+        self.assertEqual(result["predicted_priority"], "P4")
+        self.assertEqual(result["predicted_escalation"], "None")
+
+    def test_unknown_approval_without_recognition_is_security(self):
+        result = self.classify(
+            "A new token permission appeared, and I don't remember approving it."
+        )
+        self.assertEqual(result["predicted_category"], "Security")
+        self.assertEqual(result["predicted_priority"], "P1")
+        self.assertTrue(result["human_review"])
+
+    def test_unfamiliar_token_permission_is_negative(self):
+        result = self.classify(
+            "A new token permission appeared, and I don't remember approving it."
+        )
+        self.assertEqual(result["predicted_sentiment"], "Negative")
+
+    def test_unusual_seed_word_entry_is_negative(self):
+        result = self.classify(
+            "I typed my seed words into a page that looked like official wallet support."
+        )
+        self.assertEqual(result["predicted_category"], "Security")
+        self.assertEqual(result["predicted_sentiment"], "Negative")
+
+    def test_loss_statement_is_negative_but_negated_loss_is_neutral(self):
+        self.assertEqual(self.classify("I am worried my funds are lost.")["predicted_sentiment"], "Negative")
+        self.assertEqual(self.classify("I haven't lost any funds.")["predicted_sentiment"], "Neutral")
+
+    def test_absent_asset_is_wallet_not_transaction(self):
+        result = self.classify("USDC is absent from my asset list.")
+        self.assertEqual(result["predicted_category"], "Wallet")
+
     def test_empty_message_is_rejected(self):
         with self.assertRaises(ValueError):
             self.classify("   ")
@@ -144,7 +188,7 @@ class ClassifierTests(unittest.TestCase):
     def test_evaluation_reports_metrics_and_mismatches(self):
         report = evaluate_tickets(load_tickets())
         self.assertEqual(report["dataset_size"], 30)
-        self.assertEqual(report["classifier"], "baseline_rules_v3")
+        self.assertEqual(report["classifier"], "baseline_rules_v3_1")
         self.assertIn("category", report["field_metrics"])
         self.assertIn("category_confusion_matrix", report)
         self.assertGreaterEqual(report["mismatch_count"], 0)
