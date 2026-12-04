@@ -8,7 +8,7 @@
 
 ## Result
 
-<badge>35% exact-match agreement</badge>
+**Result: 35% exact-match agreement**
 
 The frozen classifier matched all five reference fields on **7 of 20 tickets**. There were **40 field-level mismatches** across the five classification fields.
 
