@@ -114,7 +114,7 @@
     "message": "I cannot log in to the portfolio tracker connected to my wallet. The blockchain wallet itself works normally.",
     "expected_category": "Account",
     "expected_priority": "P3",
-    "expected_sentiment": "Neutral",
+    "expected_sentiment": "Negative",
     "expected_escalation": "Operations",
     "human_review": false,
     "scenario": "Third-party account access"
