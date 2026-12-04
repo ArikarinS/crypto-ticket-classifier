@@ -1,4 +1,3 @@
-
 # Crypto Ticket Classifier
 
 A practical project exploring AI-assisted classification and triage of non-custodial crypto wallet support tickets.
@@ -24,25 +23,50 @@ The goal is to help support teams organise incoming requests, identify potential
 | Escalation | Security, Engineering, Operations, None |
 | Human review | Required / Not required |
 
+## Current Implementation
+
+- Synthetic ticket fixtures in `data/tickets.json`.
+- Explainable keyword-based baseline in `src/classifier.py`.
+- Initial regression and unit tests in `tests/test_classifier.py`.
+- GitHub Actions workflow for running the Python test suite.
+
+The current classifier is rule-based. It does **not** yet use an AI model or external API.
+
 ## Development Roadmap
 
-- [ ] Create synthetic crypto support ticket dataset
-- [ ] Implement baseline rule-based classifier
-- [ ] Add priority and escalation logic
+- [x] Create initial synthetic crypto support ticket dataset
+- [x] Implement baseline rule-based classifier
+- [x] Add initial priority and escalation logic
+- [ ] Verify the test suite in GitHub Actions
+- [ ] Improve the dataset and edge-case coverage
 - [ ] Integrate an AI classification model
 - [ ] Add human-review controls
-- [ ] Build an evaluation and testing framework
+- [ ] Build a broader evaluation framework
 - [ ] Create a simple interactive dashboard
 - [ ] Document limitations and test results
 
+## Run Locally
+
+Requires Python 3.10 or later.
+
+```bash
+python -m src.classifier
+```
+
+Run tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 ## Technology
 
-Planned:
 - Python
 - JSON
 - Git and GitHub
-- AI model/API integration
-- Automated testing
+- GitHub Actions
+
+AI model/API integration is planned, not implemented.
 
 ## Responsible AI and Security
 
@@ -54,15 +78,9 @@ This project uses synthetic support scenarios and is intended for educational an
 - Do not automatically execute wallet transactions or security actions.
 - Verify technical guidance against relevant official documentation.
 
-## Project Status
-
-**Status:** Initial setup
-
-Features listed in the roadmap are planned and should not be considered implemented until completed and tested.
-
 ## Scope and Limitations
 
-This is a portfolio project, not a production support system. Classification accuracy, model performance and operational impact will be reported only after implementation and testing.
+This is a portfolio prototype, not a production support system. The current baseline uses keyword rules and may misclassify ambiguous language. Agreement with the small synthetic fixture set is not a measure of general-world accuracy. Classification accuracy, model performance and operational impact will be reported only after appropriately designed testing.
 
 ## Author
 
