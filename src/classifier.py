@@ -1,6 +1,6 @@
 """Explainable rule-based classifier for synthetic crypto support tickets.
 
-Classifier v3 uses word-boundary phrase matching and separates issue category
+Classifier v3.1 uses word-boundary phrase matching and separates issue category
 from priority, escalation, sentiment and human-review decisions. It is not AI.
 """
 
@@ -38,13 +38,16 @@ SUSPICIOUS_ACTION_TERMS = (
 )
 UNKNOWN_APPROVAL_TERMS = (
     "token approval", "token permission", "spending permission",
-    "wallet permission", "approval in my wallet",
+    "wallet permission", "approval in my wallet", "new permission",
 )
 UNRECOGNISED_TERMS = (
     "do not recognise", "don't recognise", "dont recognise",
     "do not recognize", "don't recognize", "dont recognize",
     "not recognise", "not recognize", "unrecognised", "unrecognized",
     "unfamiliar", "did not approve", "didn't approve",
+    "don't remember approving", "do not remember approving",
+    "don't recall approving", "do not recall approving",
+    "never approved", "not something i approved",
 )
 
 NETWORK_TERMS = (
@@ -72,6 +75,10 @@ TRANSACTION_TERMS = (
     "waiting to confirm", "waiting for confirmation", "reverted",
     "transaction failed", "transfer failed", "failed transaction",
 )
+TRANSACTION_STATUS_TERMS = (
+    "confirmed", "pending", "failed", "reverted", "waiting to confirm",
+    "waiting for confirmation", "still confirming", "was sent", "has been sent",
+)
 TRANSACTION_URGENT_TERMS = (
     "pending", "waiting to confirm", "waiting for confirmation",
     "still confirming", "reverted", "failed", "failure", "not received",
@@ -84,8 +91,7 @@ ACCOUNT_TERMS = (
     "log in", "login", "sign in", "sign-in", "account", "profile",
     "verification email", "authenticator", "two-factor", "2fa",
     "contacted support", "message to support", "message to the support",
-    "fourth message", "third message", "second message",
-    "account registration",
+    "fourth message", "third message", "second message", "account registration",
 )
 ACCOUNT_LOCKOUT_TERMS = (
     "account has been locked", "account is locked", "profile is locked",
@@ -115,19 +121,22 @@ WALLET_TERMS = (
 )
 
 NEGATIVE_TERMS = (
-    "frustrating", "frustrated", "empty", "crashes", "crash", "stolen",
+    "frustrating", "frustrated", "empty", "crashes", "crash", "stolen", "lost",
     "did not", "cannot", "can't", "unable", "nobody", "not resolved",
     "failed", "failure", "too low", "will not connect", "won't connect",
     "not syncing", "not sync", "outdated", "accidentally shared",
-    "wrong address", "incorrect address", "wrong recipient", "reverted",
+    "wrong address", "incorrect address", "wrong recipient",
     "not detected", "isn't detected", "is not detected", "unavailable",
     "closes immediately", "never arrived", "didn't arrive", "can't complete",
     "cannot complete", "not recognised", "not recognized",
     "not recognise", "not recognize", "typo in the address",
     "mistyped address", "profile is locked", "account is locked",
-    "locked out", "not updating", "fake website", "with a typo",
-    "address typo", "unrecognised", "unrecognized", "unfamiliar",
-    "not recognise", "not recognize", "never arrived",
+    "locked out", "fake website", "page that looked like official",
+    "typed my seed words", "typed my seed phrase", "entered my seed words",
+    "address with a typo", "with a typo", "don't remember approving",
+    "do not remember approving", "don't recall approving",
+    "do not recall approving", "unfamiliar token permission",
+    "unrecognised token permission", "unrecognized token permission",
 )
 POSITIVE_TERMS = (
     "thank you", "thanks", "everything is fine", "all working now",
@@ -192,13 +201,24 @@ def detect_category(text: str) -> str:
         return "Security"
 
     network_mismatch = contains_any(text, NETWORK_MISMATCH_TERMS)
-    network_question = contains_any(text, NETWORK_FEE_TERMS)
-    has_network_context = contains_any(text, NETWORK_TERMS)
-
-    if network_mismatch or network_question:
+    if network_mismatch:
         return "Network"
 
-    # Chain names alone should not override a clearly unrelated issue.
+    has_transaction_context = contains_any(text, TRANSACTION_TERMS) or contains_any(
+        text, ("swap", "sent funds", "sent coins", "sent usdc", "tokens were sent")
+    )
+    explicit_transaction_status = (
+        has_transaction_context
+        and contains_any(text, TRANSACTION_STATUS_TERMS)
+    )
+    if explicit_transaction_status:
+        return "Transaction"
+
+    network_fee_question = contains_any(text, NETWORK_FEE_TERMS)
+    if network_fee_question:
+        return "Network"
+
+    has_network_context = contains_any(text, NETWORK_TERMS)
     if has_network_context and contains_any(
         text, ("selected", "sent on", "recipient", "expecting", "network")
     ):
@@ -259,7 +279,6 @@ def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
         text, ("crash", "crashes", "closes immediately")
     )
 
-    # Priority policy
     if security_risk:
         priority = "P1"
     elif network_mismatch or transaction_urgent or account_lockout or repeated_contact or wallet_restore:
@@ -269,7 +288,6 @@ def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
     else:
         priority = "P4"
 
-    # Escalation policy is independent from category detection.
     if security_risk:
         escalation = "Security"
     elif network_mismatch:
@@ -283,7 +301,6 @@ def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
     else:
         escalation = "None"
 
-    # Human review is based on risk and diagnostic need, not sentiment alone.
     if security_risk or network_mismatch or transaction_urgent or account_lockout or repeated_contact or wallet_restore:
         human_review = True
     elif category == "Network" and network_fee_question:
@@ -304,7 +321,7 @@ def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
     elif transaction_urgent:
         reason = "Pending, failed, reverted or potentially misdirected transaction needs investigation."
     elif category == "Transaction":
-        reason = "Routine transaction status or reference guidance requested."
+        reason = "Routine transaction status or transfer guidance requested."
     elif account_lockout:
         reason = "Account lockout requires operational review."
     elif repeated_contact:
@@ -326,7 +343,7 @@ def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
         "predicted_escalation": escalation,
         "human_review": human_review,
         "reason": reason,
-        "classifier": "baseline_rules_v3",
+        "classifier": "baseline_rules_v3_1",
     }
 
 
