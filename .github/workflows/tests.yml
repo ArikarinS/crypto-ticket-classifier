@@ -24,8 +24,8 @@ jobs:
       - name: Evaluate development dataset
         run: python -m src.evaluate --output reports/development-evaluation.json
 
-      - name: Evaluate separate validation dataset
-        run: python -m src.evaluate --dataset data/validation_tickets.json --output reports/validation-evaluation.json
+      - name: Evaluate tuning dataset
+        run: python -m src.evaluate --dataset data/tuning_tickets.json --output reports/tuning-evaluation.json
 
       - name: Upload evaluation reports
         uses: actions/upload-artifact@v4
