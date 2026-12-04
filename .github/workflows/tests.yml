@@ -27,6 +27,9 @@ jobs:
       - name: Evaluate tuning dataset
         run: python -m src.evaluate --dataset data/tuning_tickets.json --output reports/tuning-evaluation.json
 
+      - name: Evaluate frozen v3.1 against independent holdout
+        run: python -m src.evaluate --dataset data/holdout_v1.json --output reports/holdout-v1-evaluation.json
+
       - name: Upload evaluation reports
         uses: actions/upload-artifact@v4
         with:
