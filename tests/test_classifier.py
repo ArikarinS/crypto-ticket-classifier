@@ -31,6 +31,72 @@ class ClassifierTests(unittest.TestCase):
         self.assertEqual(result["predicted_priority"], "P2")
         self.assertEqual(result["predicted_escalation"], "Engineering")
 
+    def test_failed_transaction_requires_technical_review(self):
+        result = self.classify(
+            "My ETH transaction failed because the gas fee was too low."
+        )
+        self.assertEqual(result["predicted_priority"], "P2")
+        self.assertEqual(result["predicted_sentiment"], "Negative")
+        self.assertEqual(result["predicted_escalation"], "Engineering")
+        self.assertTrue(result["human_review"])
+
+    def test_wrong_recipient_address_requires_review(self):
+        result = self.classify(
+            "I sent funds to the wrong address and the transaction is confirmed."
+        )
+        self.assertEqual(result["predicted_category"], "Transaction")
+        self.assertEqual(result["predicted_priority"], "P2")
+        self.assertEqual(result["predicted_sentiment"], "Negative")
+        self.assertEqual(result["predicted_escalation"], "Engineering")
+        self.assertTrue(result["human_review"])
+
+    def test_account_lockout_is_high_priority(self):
+        result = self.classify(
+            "My account has been locked after several failed login attempts."
+        )
+        self.assertEqual(result["predicted_category"], "Account")
+        self.assertEqual(result["predicted_priority"], "P2")
+        self.assertEqual(result["predicted_escalation"], "Operations")
+        self.assertTrue(result["human_review"])
+
+    def test_informational_network_fee_question_is_not_escalated(self):
+        result = self.classify(
+            "Why is the Arbitrum network fee higher than I expected?"
+        )
+        self.assertEqual(result["predicted_category"], "Network")
+        self.assertEqual(result["predicted_priority"], "P3")
+        self.assertEqual(result["predicted_escalation"], "None")
+        self.assertFalse(result["human_review"])
+
+    def test_network_selection_mismatch_requires_review(self):
+        result = self.classify(
+            "I selected Polygon instead of Ethereum mainnet when sending tokens."
+        )
+        self.assertEqual(result["predicted_category"], "Network")
+        self.assertEqual(result["predicted_priority"], "P2")
+        self.assertEqual(result["predicted_escalation"], "Operations")
+        self.assertTrue(result["human_review"])
+
+    def test_hardware_wallet_connection_problem_is_negative(self):
+        result = self.classify(
+            "My Ledger hardware wallet will not connect to the desktop application."
+        )
+        self.assertEqual(result["predicted_sentiment"], "Negative")
+
+    def test_wallet_sync_problem_is_negative(self):
+        result = self.classify(
+            "My wallet is not syncing and the displayed activity is outdated."
+        )
+        self.assertEqual(result["predicted_sentiment"], "Negative")
+
+    def test_reported_seed_phrase_disclosure_is_negative(self):
+        result = self.classify(
+            "I accidentally shared my seed phrase on a fake website."
+        )
+        self.assertEqual(result["predicted_category"], "Security")
+        self.assertEqual(result["predicted_sentiment"], "Negative")
+        self.assertTrue(result["human_review"])
+
     def test_empty_message_is_rejected(self):
         with self.assertRaises(ValueError):
             self.classify("   ")
