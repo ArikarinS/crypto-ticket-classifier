@@ -1,7 +1,7 @@
-"""Baseline rule-based classifier for synthetic crypto support tickets.
+"""Transparent baseline classifier for synthetic crypto support tickets.
 
-This is a transparent first-pass prototype, not an AI model.
-All security-related cases are flagged for human review.
+This prototype uses explicit keyword rules; it is not an AI model.
+Security-related classifications always require human review.
 """
 
 from __future__ import annotations
@@ -13,9 +13,14 @@ from typing import Any
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "tickets.json"
 
 SECURITY_TERMS = (
-    "recovery phrase", "seed phrase", "private key", "unauthorised",
-    "unauthorized", "did not authorise", "did not authorize",
-    "phishing", "suspicious website", "connect my wallet", "stolen tokens",
+    "unauthorised", "unauthorized", "did not authorise",
+    "did not authorize", "phishing", "suspicious website",
+    "connect my wallet", "stolen tokens",
+)
+CREDENTIAL_TERMS = ("recovery phrase", "seed phrase", "private key")
+CREDENTIAL_REQUEST_TERMS = (
+    "enter", "share", "provide", "type", "submit", "give me",
+    "asking me for", "asking me to",
 )
 TRANSACTION_TERMS = (
     "transaction", "transfer", "pending", "transaction id", "txid",
@@ -42,20 +47,29 @@ POSITIVE_TERMS = (
 
 
 def contains_any(text: str, terms: tuple[str, ...]) -> bool:
-    """Return True when any phrase appears in the normalised text."""
+    """Return True when any phrase appears in normalised text."""
     return any(term in text for term in terms)
 
 
+def is_security_risk(text: str) -> bool:
+    """Detect explicit security indicators or requests for wallet secrets."""
+    explicit_risk = contains_any(text, SECURITY_TERMS)
+    credential_mentioned = contains_any(text, CREDENTIAL_TERMS)
+    credential_requested = contains_any(text, CREDENTIAL_REQUEST_TERMS)
+    return explicit_risk or (credential_mentioned and credential_requested)
+
+
 def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
-    """Classify one ticket using explainable keyword-based rules."""
+    """Classify one ticket with explainable keyword rules."""
     message = str(ticket.get("message", "")).strip()
     text = message.lower()
 
     if not message:
         raise ValueError("Ticket message cannot be empty.")
 
-    # Security takes precedence over all other categories.
-    if contains_any(text, SECURITY_TERMS):
+    # Security takes precedence, but merely possessing a recovery phrase
+    # must not be confused with being asked to disclose it.
+    if is_security_risk(text):
         category = "Security"
         priority = "P1"
         escalation = "Security"
@@ -74,18 +88,21 @@ def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
         escalation = "Engineering" if urgent else "None"
         reason = "Transaction status or transfer guidance requested."
         human_review = urgent
-    elif contains_any(text, WALLET_TERMS):
-        category = "Wallet"
-        priority = "P3"
-        escalation = "Engineering"
-        reason = "Wallet display, restoration or application behaviour reported."
-        human_review = True
     elif contains_any(text, ACCOUNT_TERMS):
         category = "Account"
-        priority = "P2" if contains_any(text, ("twice", "nobody", "not resolved")) else "P3"
+        repeated_contact = contains_any(text, ("twice", "nobody", "not resolved"))
+        priority = "P2" if repeated_contact else "P3"
         escalation = "Operations"
         reason = "Account access or unresolved support experience reported."
-        human_review = True
+        human_review = repeated_contact
+    elif contains_any(text, WALLET_TERMS):
+        category = "Wallet"
+        restoration_issue = contains_any(text, ("restore", "reinstall", "empty"))
+        application_crash = contains_any(text, ("crash", "crashes"))
+        priority = "P2" if restoration_issue else "P3"
+        escalation = "Operations" if restoration_issue else "Engineering"
+        reason = "Wallet display, restoration or application behaviour reported."
+        human_review = not application_crash or restoration_issue
     else:
         category = "Other"
         priority = "P4"
@@ -113,7 +130,7 @@ def classify_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
 
 
 def load_tickets(path: Path = DATA_PATH) -> list[dict[str, Any]]:
-    """Load the JSON ticket dataset and validate its top-level structure."""
+    """Load the JSON dataset and validate its top-level structure."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
@@ -128,7 +145,7 @@ def load_tickets(path: Path = DATA_PATH) -> list[dict[str, Any]]:
 
 def main() -> None:
     tickets = load_tickets()
-    print(f"Loaded {len(tickets)} synthetic tickets.\n")
+    print(f"Loaded {len(tickets)} synthetic tickets.\\n")
 
     for ticket in tickets:
         result = classify_ticket(ticket)
