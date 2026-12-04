@@ -1,4 +1,4 @@
-name: Python tests
+name: Python tests and baseline evaluation
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  test-and-evaluate:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -20,3 +20,12 @@ jobs:
 
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
+
+      - name: Evaluate baseline classifier
+        run: python -m src.evaluate --output reports/baseline-evaluation.json
+
+      - name: Upload evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-evaluation-report
+          path: reports/baseline-evaluation.json
