@@ -14,7 +14,7 @@
     "message": "I received an email asking me to enter my 12-word recovery phrase to verify my wallet. Is this legitimate?",
     "expected_category": "Security",
     "expected_priority": "P1",
-    "expected_sentiment": "Negative",
+    "expected_sentiment": "Neutral",
     "expected_escalation": "Security",
     "human_review": true,
     "scenario": "Recovery phrase phishing attempt"
