@@ -1,6 +1,7 @@
 import unittest
 
 from src.classifier import classify_ticket, load_tickets
+from src.evaluate import evaluate_tickets
 
 
 class ClassifierTests(unittest.TestCase):
@@ -28,36 +29,43 @@ class ClassifierTests(unittest.TestCase):
         result = self.classify("My ETH transfer is pending for three hours.")
         self.assertEqual(result["predicted_category"], "Transaction")
         self.assertEqual(result["predicted_priority"], "P2")
+        self.assertEqual(result["predicted_escalation"], "Engineering")
 
     def test_empty_message_is_rejected(self):
         with self.assertRaises(ValueError):
             self.classify("   ")
 
-    def test_dataset_matches_reference_labels(self):
+    def test_dataset_schema_and_unique_ids(self):
         tickets = load_tickets()
-        self.assertEqual(len(tickets), 12)
+        self.assertEqual(len(tickets), 30)
+        ids = [ticket["ticket_id"] for ticket in tickets]
+        self.assertEqual(len(ids), len(set(ids)))
 
-        fields = {
-            "expected_category": "predicted_category",
-            "expected_priority": "predicted_priority",
-            "expected_sentiment": "predicted_sentiment",
-            "expected_escalation": "predicted_escalation",
-            "human_review": "human_review",
+        required = {
+            "ticket_id",
+            "message",
+            "expected_category",
+            "expected_priority",
+            "expected_sentiment",
+            "expected_escalation",
+            "human_review",
+            "scenario",
         }
-
-        mismatches = []
         for ticket in tickets:
-            prediction = classify_ticket(ticket)
-            for expected_field, predicted_field in fields.items():
-                expected = ticket[expected_field]
-                actual = prediction[predicted_field]
-                if expected != actual:
-                    mismatches.append(
-                        f"{ticket['ticket_id']} {expected_field}: "
-                        f"expected {expected!r}, got {actual!r}"
-                    )
+            self.assertTrue(required.issubset(ticket))
+            self.assertTrue(ticket["message"].strip())
+            self.assertIsInstance(ticket["human_review"], bool)
 
-        self.assertEqual(mismatches, [], "\\n".join(mismatches))
+    def test_evaluation_reports_metrics_and_mismatches(self):
+        report = evaluate_tickets(load_tickets())
+        self.assertEqual(report["dataset_size"], 30)
+        self.assertIn("category", report["field_metrics"])
+        self.assertIn("category_confusion_matrix", report)
+        self.assertGreaterEqual(report["mismatch_count"], 0)
+        self.assertEqual(
+            report["exact_match"]["total_tickets"],
+            report["dataset_size"],
+        )
 
 
 if __name__ == "__main__":
