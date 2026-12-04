@@ -177,7 +177,7 @@ class ClassifierTests(unittest.TestCase):
             self.assertTrue(ticket["message"].strip())
             self.assertIsInstance(ticket["human_review"], bool)
 
-    def test_validation_dataset_is_separate_and_has_unique_ids(self):
+    def test_tuning_dataset_is_separate_and_has_unique_ids(self):
         path = Path(__file__).resolve().parents[1] / "data" / "validation_tickets.json"
         tickets = load_tickets(path)
         self.assertEqual(len(tickets), 20)
