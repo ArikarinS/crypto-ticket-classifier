@@ -1,49 +1,58 @@
-# Baseline Validation Report
+# Classifier v2 Validation and v3.1 Refinement Report
 
 **Project:** Crypto Ticket Classifier  
-**Classifier:** baseline_rules_v2  
-**Evaluation date:** 4 December 2026  
+**Current classifier:** baseline_rules_v3_1  
+**Evaluation date:** 5 December 2026  
 **Data:** Synthetic scenarios only
 
-## Purpose
+## Background
 
-This report records an evaluation of the current keyword-based classifier on a separate 20-ticket dataset with new wording and scenarios. This dataset was not used to refine the baseline rules before the first evaluation run.
+The initial v2 rule-based baseline was evaluated against a separate 20-ticket dataset with new wording and scenarios. It achieved only 4/20 exact matches (20.0%). The exercise revealed narrow keyword coverage, weak handling of paraphrases, and errors in category, priority, sentiment and escalation decisions.
 
-## Results
+The v2 results are retained here as historical evidence of the initial validation failure. The 20-ticket set has since been inspected and used during rule refinement. It is now called the **tuning dataset**, not an independent holdout.
 
-| Metric | Result |
+## Classifier v2 initial validation
+
+| Metric | Agreement |
 |---|---:|
 | Exact match across all five fields | 4/20 (20.0%) |
-| Category agreement | 7/20 (35.0%) |
-| Priority agreement | 5/20 (25.0%) |
-| Sentiment agreement | 12/20 (60.0%) |
-| Escalation agreement | 6/20 (30.0%) |
-| Human-review agreement | 14/20 (70.0%) |
+| Category | 7/20 (35.0%) |
+| Priority | 5/20 (25.0%) |
+| Sentiment | 12/20 (60.0%) |
+| Escalation | 6/20 (30.0%) |
+| Human-review flag | 14/20 (70.0%) |
 
-The latest GitHub Actions run completed 16 automated tests and generated both development and validation evaluation reports successfully.
+## Classifier v3 first refinement
 
-Run: https://github.com/ArikarinS/crypto-ticket-classifier/actions/runs/47441526968
+The first v3 implementation introduced word-boundary phrase matching, broader paraphrase coverage, separate issue-category and routing decisions, plus improved security and wallet terminology.
 
-## Main error patterns
+Its first evaluation on the tuning set achieved 17/20 exact matches (85.0%). The development set temporarily declined because the revised rules changed the interpretation of several previously memorised examples. The remaining errors were reviewed before the v3.1 refinement.
 
-1. **Paraphrase coverage:** Terms such as "waiting to confirm", "reverted", "sign-in", and "not detected" were not consistently mapped to the intended issue categories or priorities.
-2. **Security language:** "Recovery words", "seed words", and unfamiliar token permissions did not reliably trigger the security pathway.
-3. **Wallet terminology:** Device connection, stale activity and desktop application problems were not always recognised as wallet/application issues.
-4. **Priority and escalation:** Some high-impact transaction and account cases were treated as routine because the rules looked for narrow phrases.
-5. **Sentiment and negation:** The simple keyword approach cannot reliably distinguish "I lost funds" from "I haven't lost funds".
-6. **Substring matching defect:** The current phrase `sent ` can match within `absent`, potentially classifying an asset-display issue as a transaction.
+## Classifier v3.1 results after tuning
 
-## Interpretation
+The v3.1 refinement addressed the remaining observed issues:
 
-The 30-ticket development set achieved 100% exact-match agreement after the rules had been refined using those same examples. The separate validation set achieved only 20% exact-match agreement. This difference is evidence that the baseline has overfit the development fixtures and does not yet generalise well to unfamiliar phrasing.
+- Transaction state takes precedence over fee-topic mentions when the customer describes a confirmed, failed or reverted transaction.
+- Unknown token permissions accompanied by language such as "I don't remember approving it" take the security path.
+- Recovery-word disclosure into an imitation support page is recognised as a security case.
+- Explicit loss statements are negative, while "I haven't lost funds" is not treated as negative sentiment.
+- Word-boundary matching prevents "sent" from matching inside "absent".
 
-The results are not a measure of production accuracy. The data is synthetic, small and manually labelled. The validation set has now been inspected and should be treated as an error-analysis set for subsequent development, not as an untouched final test set after rule changes.
+Latest GitHub Actions run: https://github.com/ArikarinS/crypto-ticket-classifier/actions/runs/47442330947
 
-## Next engineering steps
+| Dataset | Exact-match agreement |
+|---|---:|
+| Development set (30 examples) | 30/30 (100%) |
+| Tuning set (20 examples) | 20/20 (100%) |
 
-- Replace raw substring matching with whole-word/phrase matching.
-- Separate issue-category detection from priority and escalation decisions.
-- Add broader synonym and paraphrase coverage.
-- Make negation handling more cautious.
-- Keep security-related indicators on a human-reviewed path.
-- Add a new unseen test set after the next development cycle.
+The workflow also completed 31 automated tests successfully.
+
+## Interpretation and limitations
+
+The 100% tuning-set agreement is the result after reviewing and correcting errors on that dataset. It is not independent validation and must not be presented as evidence of general-world or production accuracy.
+
+The datasets are small, synthetic and manually labelled. Rule-based classification may still fail on unanticipated wording, ambiguous messages, context or complex negation.
+
+## Next validation step
+
+Freeze classifier v3.1. Create a new holdout dataset with messages and scenarios not used while developing the rules. Run it once and report all errors without changing the classifier against those same cases. If the classifier is changed after reviewing the holdout results, a further unseen test set will be required for another independent evaluation.
