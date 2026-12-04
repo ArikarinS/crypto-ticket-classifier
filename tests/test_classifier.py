@@ -125,6 +125,7 @@ class ClassifierTests(unittest.TestCase):
     def test_evaluation_reports_metrics_and_mismatches(self):
         report = evaluate_tickets(load_tickets())
         self.assertEqual(report["dataset_size"], 30)
+        self.assertEqual(report["classifier"], "baseline_rules_v2")
         self.assertIn("category", report["field_metrics"])
         self.assertIn("category_confusion_matrix", report)
         self.assertGreaterEqual(report["mismatch_count"], 0)
