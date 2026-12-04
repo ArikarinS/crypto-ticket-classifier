@@ -26,12 +26,22 @@ The goal is to help support teams organise incoming requests, identify potential
 ## Current Implementation
 
 - 30 synthetic crypto wallet support scenarios in `data/tickets.json`.
-- Explainable keyword-based baseline in `src/classifier.py`.
+- Explainable keyword-based baseline v2 in `src/classifier.py`.
 - Evaluation script with per-field agreement, exact-match agreement and a category confusion matrix in `src/evaluate.py`.
 - Unit and regression tests in `tests/test_classifier.py`.
-- GitHub Actions workflow for automated Python tests.
+- GitHub Actions workflow for automated Python tests and evaluation report generation.
 
-The current classifier is rule-based. It does **not** yet use an AI model or external API.
+The current classifier is **rule-based**. It does not yet use an AI model or external API.
+
+## Latest Baseline Evaluation
+
+The refined rules achieved **30/30 exact matches** against the current 30 synthetic reference examples. The latest GitHub Actions run completed **15 automated tests successfully**.
+
+Important limitation: these same 30 reference examples were used while refining the rules. The 100% figure therefore represents agreement with the development fixtures, not independent test performance, production accuracy or expected performance on unseen customer messages.
+
+The next validation step is to create a separate holdout dataset with new, paraphrased scenarios and labels that are not used while adjusting the rules.
+
+[View the latest GitHub Actions run](https://github.com/ArikarinS/crypto-ticket-classifier/actions/runs/47441054292)
 
 ## Run Locally
 
@@ -64,12 +74,14 @@ python -m unittest discover -s tests -v
 ## Development Roadmap
 
 - [x] Create synthetic crypto support ticket dataset
-- [x] Implement baseline rule-based classifier
+- [x] Implement explainable rule-based classifier
 - [x] Add initial priority and escalation logic
 - [x] Expand dataset to 30 scenarios
 - [x] Add per-field evaluation and category confusion matrix
-- [ ] Review baseline errors and refine rules
-- [ ] Add broader edge-case and paraphrase coverage
+- [x] Review initial baseline errors and refine rules
+- [x] Add regression coverage for identified edge cases
+- [ ] Build an independent holdout dataset with unseen paraphrased scenarios
+- [ ] Review generalisation and recurring error patterns
 - [ ] Integrate an AI classification model
 - [ ] Add human-review controls
 - [ ] Create an interactive dashboard
@@ -96,7 +108,7 @@ This project uses synthetic support scenarios and is intended for educational an
 
 ## Scope and Limitations
 
-This is a portfolio prototype, not a production support system. The baseline uses keyword rules and may misclassify ambiguous language or paraphrases. The reference labels are manually authored for these synthetic scenarios. Evaluation results measure agreement with this dataset only and must not be interpreted as production accuracy, customer outcomes or evidence of live AI deployment.
+This is a portfolio prototype, not a production support system. The baseline uses keyword rules and may misclassify ambiguous language, paraphrases, negation or mixed-intent messages. Reference labels are manually authored for synthetic scenarios. Evaluation results measure agreement with the specified fixtures only and must not be interpreted as production accuracy, customer outcomes or evidence of live AI deployment.
 
 ## Author
 
