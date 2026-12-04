@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from src.classifier import classify_ticket, load_tickets
 from src.evaluate import evaluate_tickets
@@ -106,21 +107,24 @@ class ClassifierTests(unittest.TestCase):
         self.assertEqual(len(tickets), 30)
         ids = [ticket["ticket_id"] for ticket in tickets]
         self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(all(ticket["ticket_id"].startswith("CTC-") for ticket in tickets))
 
         required = {
-            "ticket_id",
-            "message",
-            "expected_category",
-            "expected_priority",
-            "expected_sentiment",
-            "expected_escalation",
-            "human_review",
-            "scenario",
+            "ticket_id", "message", "expected_category", "expected_priority",
+            "expected_sentiment", "expected_escalation", "human_review", "scenario",
         }
         for ticket in tickets:
             self.assertTrue(required.issubset(ticket))
             self.assertTrue(ticket["message"].strip())
             self.assertIsInstance(ticket["human_review"], bool)
+
+    def test_validation_dataset_is_separate_and_has_unique_ids(self):
+        path = Path(__file__).resolve().parents[1] / "data" / "validation_tickets.json"
+        tickets = load_tickets(path)
+        self.assertEqual(len(tickets), 20)
+        ids = [ticket["ticket_id"] for ticket in tickets]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(all(ticket_id.startswith("VAL-") for ticket_id in ids))
 
     def test_evaluation_reports_metrics_and_mismatches(self):
         report = evaluate_tickets(load_tickets())
