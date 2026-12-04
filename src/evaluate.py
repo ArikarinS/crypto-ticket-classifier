@@ -83,7 +83,7 @@ def evaluate_tickets(tickets: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
     return {
-        "classifier": "baseline_rules_v3",
+        "classifier": "baseline_rules_v3_1",
         "dataset_size": len(tickets),
         "exact_match": {
             "correct_tickets": exact_matches,
