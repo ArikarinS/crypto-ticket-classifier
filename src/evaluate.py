@@ -1,7 +1,7 @@
 """Evaluate the rule-based baseline against synthetic reference labels.
 
-Metrics describe agreement with this small, hand-labelled portfolio dataset.
-They are not estimates of production or real-world performance.
+Metrics describe agreement with synthetic portfolio datasets, not production
+or real-world performance.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-from src.classifier import classify_ticket, load_tickets
+from src.classifier import DATA_PATH, classify_ticket, load_tickets
 
 LABEL_FIELDS = {
     "category": ("expected_category", "predicted_category"),
@@ -100,10 +100,10 @@ def evaluate_tickets(tickets: list[dict[str, Any]]) -> dict[str, Any]:
         "mismatch_count": len(mismatches),
         "mismatches": mismatches,
         "limitations": [
-            "The dataset is synthetic and small.",
+            "The datasets are synthetic and small.",
             "Reference labels are manually authored for portfolio evaluation.",
             "Results measure agreement with these fixtures only.",
-            "Keyword rules may fail on paraphrases, context and ambiguous language.",
+            "Keyword rules may fail on paraphrases, context, negation and ambiguity.",
             "No production or customer data is used.",
         ],
     }
@@ -112,13 +112,20 @@ def evaluate_tickets(tickets: list[dict[str, Any]]) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--dataset",
+        type=Path,
+        default=DATA_PATH,
+        help="JSON dataset to evaluate (defaults to data/tickets.json).",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         help="Optional path for saving the JSON evaluation report.",
     )
     args = parser.parse_args()
 
-    report = evaluate_tickets(load_tickets())
+    report = evaluate_tickets(load_tickets(args.dataset))
+    print(f"Dataset: {args.dataset}")
     print(f"Baseline evaluation: {report['dataset_size']} synthetic tickets")
     print(
         "Exact-match agreement: "
