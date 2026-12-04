@@ -11,11 +11,11 @@ The goal is to help support teams organise incoming requests, identify potential
 - Detect potential security-related incidents.
 - Recommend appropriate escalation queues.
 - Generate classification explanations.
-- Evaluate results against human-reviewed labels.
+- Evaluate results against manually authored reference labels.
 
 ## Classification Framework
 
-| Field | Planned values |
+| Field | Values |
 |---|---|
 | Category | Transaction, Wallet, Network, Security, Account, Other |
 | Priority | P1, P2, P3, P4 |
@@ -25,36 +25,34 @@ The goal is to help support teams organise incoming requests, identify potential
 
 ## Current Implementation
 
-- Synthetic ticket fixtures in `data/tickets.json`.
+- 30 synthetic crypto wallet support scenarios in `data/tickets.json`.
 - Explainable keyword-based baseline in `src/classifier.py`.
-- Initial regression and unit tests in `tests/test_classifier.py`.
-- GitHub Actions workflow for running the Python test suite.
+- Evaluation script with per-field agreement, exact-match agreement and a category confusion matrix in `src/evaluate.py`.
+- Unit and regression tests in `tests/test_classifier.py`.
+- GitHub Actions workflow for automated Python tests.
 
 The current classifier is rule-based. It does **not** yet use an AI model or external API.
-
-### Initial CI validation
-
-The GitHub Actions workflow passed on 4 December 2026: **6 tests passed**, including a regression check comparing the baseline output with the 12 synthetic reference tickets. This is agreement with the current hand-labelled fixtures, not a claim of real-world classification accuracy or model performance.
-
-## Development Roadmap
-
-- [x] Create initial synthetic crypto support ticket dataset
-- [x] Implement baseline rule-based classifier
-- [x] Add initial priority and escalation logic
-- [x] Verify the test suite in GitHub Actions
-- [ ] Improve the dataset and edge-case coverage
-- [ ] Integrate an AI classification model
-- [ ] Add human-review controls
-- [ ] Build a broader evaluation framework
-- [ ] Create a simple interactive dashboard
-- [ ] Document limitations and test results
 
 ## Run Locally
 
 Requires Python 3.10 or later.
 
+Run the classifier:
+
 ```bash
 python -m src.classifier
+```
+
+Run the evaluation:
+
+```bash
+python -m src.evaluate
+```
+
+Save the evaluation report as JSON:
+
+```bash
+python -m src.evaluate --output reports/baseline-evaluation.json
 ```
 
 Run tests:
@@ -62,6 +60,20 @@ Run tests:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## Development Roadmap
+
+- [x] Create synthetic crypto support ticket dataset
+- [x] Implement baseline rule-based classifier
+- [x] Add initial priority and escalation logic
+- [x] Expand dataset to 30 scenarios
+- [x] Add per-field evaluation and category confusion matrix
+- [ ] Review baseline errors and refine rules
+- [ ] Add broader edge-case and paraphrase coverage
+- [ ] Integrate an AI classification model
+- [ ] Add human-review controls
+- [ ] Create an interactive dashboard
+- [ ] Document comparative evaluation results
 
 ## Technology
 
@@ -84,7 +96,7 @@ This project uses synthetic support scenarios and is intended for educational an
 
 ## Scope and Limitations
 
-This is a portfolio prototype, not a production support system. The current baseline uses keyword rules and may misclassify ambiguous language. Agreement with the small synthetic fixture set is not a measure of general-world accuracy. Classification accuracy, model performance and operational impact will be reported only after appropriately designed testing.
+This is a portfolio prototype, not a production support system. The baseline uses keyword rules and may misclassify ambiguous language or paraphrases. The reference labels are manually authored for these synthetic scenarios. Evaluation results measure agreement with this dataset only and must not be interpreted as production accuracy, customer outcomes or evidence of live AI deployment.
 
 ## Author
 
