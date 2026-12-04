@@ -1,0 +1,122 @@
+[
+  {
+    "ticket_id": "CTC-001",
+    "message": "My ETH transfer has been pending for over three hours. The explorer still shows it as pending. I need to know whether my funds are lost.",
+    "expected_category": "Transaction",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Pending Ethereum transaction"
+  },
+  {
+    "ticket_id": "CTC-002",
+    "message": "I received an email asking me to enter my 12-word recovery phrase to verify my wallet. Is this legitimate?",
+    "expected_category": "Security",
+    "expected_priority": "P1",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Security",
+    "human_review": true,
+    "scenario": "Recovery phrase phishing attempt"
+  },
+  {
+    "ticket_id": "CTC-003",
+    "message": "My wallet balance is not updating, but I can see my tokens on the blockchain explorer.",
+    "expected_category": "Wallet",
+    "expected_priority": "P3",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Engineering",
+    "human_review": true,
+    "scenario": "Wallet balance display discrepancy"
+  },
+  {
+    "ticket_id": "CTC-004",
+    "message": "I sent USDC on Arbitrum but the recipient was expecting it on Ethereum mainnet. Can you help me understand what happened?",
+    "expected_category": "Network",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Operations",
+    "human_review": true,
+    "scenario": "Wrong network expectation"
+  },
+  {
+    "ticket_id": "CTC-005",
+    "message": "There is an outgoing transaction in my wallet that I did not authorise. I did not send it.",
+    "expected_category": "Security",
+    "expected_priority": "P1",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Security",
+    "human_review": true,
+    "scenario": "Unrecognised outgoing transaction"
+  },
+  {
+    "ticket_id": "CTC-006",
+    "message": "I cannot restore my wallet after reinstalling the app. I still have my recovery phrase but the wallet looks empty.",
+    "expected_category": "Wallet",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Operations",
+    "human_review": true,
+    "scenario": "Wallet restore and missing assets"
+  },
+  {
+    "ticket_id": "CTC-007",
+    "message": "The app crashes every time I open the swap screen. I am using the latest version on macOS.",
+    "expected_category": "Wallet",
+    "expected_priority": "P3",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Engineering",
+    "human_review": false,
+    "scenario": "Application crash"
+  },
+  {
+    "ticket_id": "CTC-008",
+    "message": "Where can I find my transaction ID? I want to check the status of a transfer.",
+    "expected_category": "Transaction",
+    "expected_priority": "P4",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "None",
+    "human_review": false,
+    "scenario": "Finding a transaction ID"
+  },
+  {
+    "ticket_id": "CTC-009",
+    "message": "I have contacted support twice and nobody has resolved my issue. This is extremely frustrating.",
+    "expected_category": "Account",
+    "expected_priority": "P2",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Operations",
+    "human_review": true,
+    "scenario": "Repeated unresolved support contact"
+  },
+  {
+    "ticket_id": "CTC-010",
+    "message": "Thank you for explaining how network fees work. The transaction is now confirmed and everything is fine.",
+    "expected_category": "Transaction",
+    "expected_priority": "P4",
+    "expected_sentiment": "Positive",
+    "expected_escalation": "None",
+    "human_review": false,
+    "scenario": "Resolved transaction query"
+  },
+  {
+    "ticket_id": "CTC-011",
+    "message": "A website says I can recover my stolen tokens if I connect my wallet and approve a message. Should I do it?",
+    "expected_category": "Security",
+    "expected_priority": "P1",
+    "expected_sentiment": "Negative",
+    "expected_escalation": "Security",
+    "human_review": true,
+    "scenario": "Suspicious wallet connection request"
+  },
+  {
+    "ticket_id": "CTC-012",
+    "message": "I cannot log in to the portfolio tracker connected to my wallet. The blockchain wallet itself works normally.",
+    "expected_category": "Account",
+    "expected_priority": "P3",
+    "expected_sentiment": "Neutral",
+    "expected_escalation": "Operations",
+    "human_review": false,
+    "scenario": "Third-party account access"
+  }
+]
