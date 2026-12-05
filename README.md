@@ -30,14 +30,17 @@ The goal is to help support teams organise incoming requests, identify potential
 - 20 separately authored synthetic challenge scenarios in `data/holdout_v1.json`.
 - Explainable keyword-based classifier v3.1 in `src/classifier.py`.
 - Evaluation script with per-field agreement, exact-match agreement and a category confusion matrix in `src/evaluate.py`.
-- 32 unit and regression tests in `tests/test_classifier.py`.
-- GitHub Actions workflow for automated tests and development, tuning and holdout evaluations.
+- Pure dashboard data helpers in `src/dashboard_data.py`.
+- Interactive Streamlit evaluation dashboard in `app.py`.
+- Dashboard dependencies in `requirements.txt`.
+- 36 unit and regression tests across `tests/`.
+- GitHub Actions workflow for syntax checks, tests and development, tuning and holdout evaluations.
 
 The current classifier is **rule-based**. It does not yet use an AI model or external API.
 
 ## Evaluation Results
 
-The latest successful GitHub Actions run completed **32 automated tests** and generated all three evaluation reports.
+The frozen v3.1 classifier completed a separate challenge evaluation.
 
 | Dataset | Exact-match agreement | How to interpret it |
 |---|---:|---|
@@ -45,7 +48,7 @@ The latest successful GitHub Actions run completed **32 automated tests** and ge
 | Tuning set (20 tickets) | 20/20 (100%) | Previously reviewed and used for rule refinement |
 | Held-out challenge set v1 (20 tickets) | 7/20 (35%) | New wording and scenarios, kept out of tuning |
 
-The new challenge set is the more useful test of whether the rules handle unfamiliar examples. It produced **35% exact-match agreement**, despite the 100% results on the development and tuning sets.
+The 35% challenge-set result is the most useful diagnostic of the current rules' limitations, but the set was curated with awareness of the classifier's keyword-rule approach. It is not blind, random or statistically representative. The score measures agreement with these specific synthetic reference labels only, not production or general-world accuracy. The development and tuning scores are not independent estimates either.
 
 ### Held-out challenge set v1: field agreement
 
@@ -57,17 +60,45 @@ The new challenge set is the more useful test of whether the rules handle unfami
 | Escalation | 11/20 (55%) |
 | Human review | 13/20 (65%) |
 
-**Important limitation:** this is a small, manually labelled synthetic challenge set. It was curated with awareness of the classifier's keyword-rule approach to probe unfamiliar wording; it is not a blind, randomly sampled or statistically representative dataset. The 35% result measures agreement with these reference labels only, not production or general-world accuracy. The development and tuning scores are not independent estimates either.
-
-The classifier source was not changed for this evaluation. Its frozen v3.1 file is identified by Git blob SHA `819572bcec73d61f4c21f8955a65e0fe34336e85`. The holdout result and observed limitations are documented separately.
-
 - [Read the held-out challenge report](docs/INDEPENDENT-HOLDOUT-REPORT.md)
 - [Read the holdout protocol](docs/INDEPENDENT-HOLDOUT-PROTOCOL.md)
-- [View the successful GitHub Actions run and evaluation artifact](https://github.com/ArikarinS/crypto-ticket-classifier/actions/runs/47443723787)
+- [View the successful evaluation workflow](https://github.com/ArikarinS/crypto-ticket-classifier/actions/runs/47444024263)
 
-## Run Locally
+## Interactive Evaluation Dashboard
+
+The dashboard compares reference labels against the output of the frozen rule-based classifier. It includes:
+
+- Dataset selector for development, tuning and held-out challenge v1.
+- Exact-match and per-field agreement metrics.
+- Category confusion matrix.
+- Ticket table with reference and predicted values.
+- Filters for mismatches, reference category, predicted priority and expected human review.
+- Ticket inspector with message, field-by-field comparison and classifier explanation.
+- CSV export of the filtered ticket results.
+
+### Run locally
 
 Requires Python 3.10 or later.
+
+1. Clone this repository and open a terminal in the repository folder.
+2. Create and activate a virtual environment (recommended).
+3. Install the dashboard dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+4. Launch the dashboard:
+
+```bash
+streamlit run app.py
+```
+
+Streamlit will print a local URL in the terminal, usually `http://localhost:8501`.
+
+The dashboard calculates predictions locally from the repository's JSON files. It does not call an AI service, send ticket text to an external API, connect to a ticketing platform or store customer data.
+
+## Run the classifier and tests
 
 Run the classifier:
 
@@ -110,7 +141,7 @@ python -m unittest discover -s tests -v
 - [x] Add automated development and tuning evaluations
 - [x] Freeze v3.1 and create a separate held-out challenge dataset
 - [x] Run the frozen baseline once against the challenge set and publish the result
-- [ ] Build a more detailed evaluation dashboard
+- [x] Build an interactive evaluation dashboard and test its data helpers
 - [ ] Improve rule coverage using a separate development set, not the held-out challenge set
 - [ ] Create a new untouched challenge set before evaluating any revised classifier
 - [ ] Integrate an AI classification model
@@ -121,6 +152,8 @@ python -m unittest discover -s tests -v
 
 - Python
 - JSON
+- Streamlit
+- pandas
 - Git and GitHub
 - GitHub Actions
 
