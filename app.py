@@ -121,7 +121,8 @@ with left:
         for field, result in metrics["field_metrics"].items()
     ]
     field_frame = pd.DataFrame(field_rows).set_index("Field")
-    st.bar_chart(field_frame[["Agreement"]], y_min=0, y_max=1)
+    field_frame["Agreement (%)"] = field_frame.pop("Agreement") * 100
+    st.bar_chart(field_frame[["Agreement (%)"]])
     st.dataframe(
         field_frame.reset_index(),
         hide_index=True,
@@ -133,7 +134,7 @@ with right:
     matrix_data = metrics["category_confusion_matrix"]
     labels = matrix_data["labels"]
     matrix = pd.DataFrame(
-        matrix_data["rows_are"] and matrix_data["counts"],
+        matrix_data["counts"],
         index=labels,
         columns=labels,
     )
