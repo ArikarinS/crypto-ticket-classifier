@@ -137,7 +137,7 @@ with right:
         matrix_data["counts"],
         index=labels,
         columns=labels,
-    )
+    ).T
     matrix.index.name = "Reference category"
     st.dataframe(matrix, use_container_width=True)
 
