@@ -38,6 +38,12 @@ The goal is to help support teams organise incoming requests, identify potential
 
 The current classifier is **rule-based**. It does not yet use an AI model or external API.
 
+## Live Dashboard
+
+**Open the deployed application:** https://crypto-ticket-classifier.streamlit.app
+
+The public dashboard is hosted on Streamlit Community Cloud and reads the synthetic datasets included in this repository. It is a portfolio demonstration; it does not connect to a live support platform or an AI model/API.
+
 ## Evaluation Results
 
 The frozen v3.1 classifier completed a separate challenge evaluation.
